@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Generator</title>
+</head>
+<body>
+    <h2>QR Code Generator</h2>
+
+    <!-- Form -->
+    <form id="qrForm">
+        <label>Enter Text/URL:</label>
+        <input type="text" name="data" required>
+
+        <label>Or Upload File:</label>
+        <input type="file" name="file">
+
+        <button type="submit">Generate QR</button>
+    </form>
+
+    <!-- QR Code display -->
+    <div id="qrCodeContainer" style="display: none; margin-top:20px;">
+        <h3>Your QR Code:</h3>
+        <img id="qrImage" alt="QR Code" style="width:200px;">
+    </div>
+
+    <script>
+    document.getElementById("qrForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        let formData = new FormData(this);
+
+        fetch("/generate-qr/", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.qr_base64) {
+                document.getElementById("qrImage").src = "data:image/png;base64," + data.qr_base64;
+                document.getElementById("qrCodeContainer").style.display = "block";
+            } else {
+                alert("Error generating QR code.");
+            }
+        })
+        .catch(error => console.error("Error:", error));
+    });
+    </script>
+</body>
+</html>
